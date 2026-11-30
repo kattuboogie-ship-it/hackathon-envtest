@@ -1,1 +1,1 @@
-line from B
+line from A and B
