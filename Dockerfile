@@ -9,7 +9,8 @@ FROM node:22-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 DB_FILE=/data/taskboard.db
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --omit=dev
+# better-sqlite3 ships a prebuilt binary; skipping scripts avoids compiling it (the slim image has no compiler)
+RUN npm ci --omit=dev --ignore-scripts
 COPY server/src ./src
 COPY --from=client /app/client/dist /app/client/dist
 RUN mkdir /data && chown node:node /data
