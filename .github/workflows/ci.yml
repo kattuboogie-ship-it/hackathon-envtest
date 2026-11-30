@@ -19,7 +19,14 @@ jobs:
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t taskboard .
+      - name: Build image
+        run: |
+          set -o pipefail
+          docker build --progress=plain -t taskboard . 2>&1 | tee /tmp/build.log
+      - name: Show build error
+        if: failure()
+        run: |
+          test -f /tmp/build.log && echo "::error::$(tail -n 30 /tmp/build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       - name: Smoke test container
         run: |
           docker run -d --name tb -p 3000:3000 -e JWT_SECRET=ci-only-secret taskboard
